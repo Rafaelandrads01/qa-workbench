@@ -1,0 +1,21 @@
+const {test,before,after}=require('node:test');
+const assert=require('node:assert/strict');
+const {createServer}=require('../../app/server');
+let server,base;
+before(async()=>{server=createServer({seed:false}); await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;});
+after(async()=>{await new Promise(resolve=>server.close(resolve));});
+const call=async(path,method='GET',body)=>{const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json'},...(body!==undefined?{body:JSON.stringify(body)}:{})});return {status:r.status,data:r.status===204?null:await r.json()};};
+const create=async(extra={})=>call('/api/issues','POST',{title:'Falha de exemplo',description:'Entrada fictícia',severity:'Alta',...extra});
+
+test('API-01 | serviço saudável',async()=>{const r=await call('/api/health');assert.equal(r.status,200);assert.deepEqual(r.data,{status:'ok'});});
+test('API-02 | criar ocorrência válida e consultar por ID',async()=>{const r=await create();assert.equal(r.status,201);assert.match(r.data.id,/^QA-/);assert.equal(r.data.status,'Aberto');assert.equal(r.data.severity,'Alta');const found=await call('/api/issues/'+r.data.id);assert.equal(found.status,200);assert.deepEqual(found.data,r.data);});
+test('API-03 | rejeitar título ausente ou somente espaços',async()=>{for(const title of [undefined,'  ','ab']){const r=await create({title});assert.equal(r.status,400);assert.match(r.data.error,/Título/);}});
+test('API-04 | respeitar fronteira do tamanho do título',async()=>{for(const len of [3,100])assert.equal((await create({title:'x'.repeat(len)})).status,201);assert.equal((await create({title:'x'.repeat(101)})).status,400);});
+test('API-05 | validar valores enumerados',async()=>{assert.equal((await create({severity:'Urgente'})).status,400);assert.equal((await create({status:'Inexistente'})).status,400);});
+test('API-06 | validar formato JSON e tamanho da descrição',async()=>{const r=await fetch(base+'/api/issues',{method:'POST',headers:{'Content-Type':'application/json'},body:'{bad'});assert.equal(r.status,400);assert.equal((await create({description:'x'.repeat(501)})).status,400);});
+test('API-07 | filtrar por status e texto sem diferenciar maiúsculas',async()=>{const {data:i}=await create({title:'Busca exclusiva',status:'Resolvido'});const r=await call('/api/issues?q=BUSCA&status=Resolvido');assert.equal(r.status,200);assert.equal(r.data.length,1);assert.equal(r.data[0].id,i.id);assert.equal((await call('/api/issues?status=Invalido')).status,400);});
+test('API-08 | atualizar status preservando outros campos',async()=>{const {data:i}=await create();const r=await call('/api/issues/'+i.id,'PATCH',{status:'Em análise'});assert.equal(r.status,200);assert.equal(r.data.status,'Em análise');assert.equal(r.data.title,i.title);assert.equal((await call('/api/issues/'+i.id,'PATCH',{status:'Inválido'})).status,400);});
+test('API-09 | impedir alteração do identificador',async()=>{const {data:i}=await create();assert.equal((await call('/api/issues/'+i.id,'PATCH',{id:'QA-FAKE'})).status,400);assert.equal((await call('/api/issues/'+i.id)).status,200);});
+test('API-10 | excluir recurso e verificar inexistência',async()=>{const {data:i}=await create();assert.equal((await call('/api/issues/'+i.id,'DELETE')).status,204);assert.equal((await call('/api/issues/'+i.id)).status,404);assert.equal((await call('/api/issues/'+i.id,'DELETE')).status,404);});
+test('API-11 | localizar ID inexistente e métodos inválidos',async()=>{assert.equal((await call('/api/issues/QA-AUSENTE')).status,404);assert.equal((await call('/api/issues','PUT',{})).status,405);});
+test('API-12 | renderizar página e recursos estáticos',async()=>{const r=await fetch(base);assert.equal(r.status,200);assert.match(await r.text(),/QA Workbench/);assert.equal((await fetch(base+'/styles.css')).status,200);});
