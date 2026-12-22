@@ -62,10 +62,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.collectionVariables.unset(\"issueId\");",
               "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-              "const data = pm.response.json();",
-              "pm.test(\"Estado inicial e ID\", () => { pm.expect(data.status).to.eql(\"Aberto\"); pm.expect(data.id).to.match(/^QA-/); });",
-              "pm.collectionVariables.set(\"issueId\",data.id);"
+              "pm.test(\"Estado inicial e ID\", () => {",
+              "  const createdIssue = pm.response.json();",
+              "  pm.expect(createdIssue.status).to.eql(\"Aberto\");",
+              "  pm.expect(createdIssue.id).to.match(/^QA-/);",
+              "  if (pm.response.code === 201) pm.collectionVariables.set(\"issueId\", createdIssue.id);",
+              "});"
             ]
           }
         }
