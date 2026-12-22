@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QA Workbench: laboratório demonstrativo de gerenciamento de ocorrências, criado para testes de software.">
+  <title>QA Workbench · Laboratório de testes</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brand-mark">Q<span>A</span></span><div><strong>QA Workbench</strong><small>Laboratório de qualidade de software</small></div></div><span class="online"><i></i> Ambiente demonstrativo</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">QUALITY ASSURANCE / PORTFÓLIO</p><h1>Gestão de ocorrências</h1><p>Registre defeitos, acompanhe o estado das ocorrências e valide fluxos de ponta a ponta.</p></div><button id="open-form" class="primary" data-testid="open-form">+ Nova ocorrência</button></section>
+<section class="metrics" aria-label="Resumo das ocorrências">
+ <article><span>Total de ocorrências</span><strong id="metric-total" data-testid="metric-total">—</strong><small>Inventário de testes</small></article>
+ <article><span>Em aberto</span><strong class="accent" id="metric-open">—</strong><small>Aguardando análise</small></article>
+ <article><span>Em análise</span><strong class="amber" id="metric-analysis">—</strong><small>Em investigação</small></article>
+ <article><span>Resolvidas</span><strong class="green" id="metric-resolved">—</strong><small>Validação concluída</small></article>
+</section>
+<section class="panel">
+  <div class="panel-top"><div><h2>Ocorrências</h2><p id="list-count" aria-live="polite">Carregando…</p></div>
+  <div class="filters"><label for="search" class="sr-only">Pesquisar ocorrências</label><input id="search" data-testid="search" placeholder="Pesquisar ocorrência" type="search"><label for="status-filter" class="sr-only">Filtrar por status</label><select id="status-filter" data-testid="status-filter"><option value="">Todos os status</option><option>Aberto</option><option>Em análise</option><option>Resolvido</option></select></div></div>
+  <div id="error" role="alert" hidden></div><div id="issues" data-testid="issues" class="issues" aria-live="polite"></div>
+</section>
+<footer><span>Projeto demonstrativo · Rafael Silvino</span><span>Dados fictícios • Sem integração com ambientes de clientes</span></footer>
+</main>
+<dialog id="issue-dialog" aria-labelledby="dialog-title">
+<form id="issue-form" novalidate>
+ <div class="dialog-head"><div><p class="eyebrow">REGISTRO DE DEFEITO</p><h2 id="dialog-title">Nova ocorrência</h2></div><button type="button" id="close-dialog" aria-label="Fechar" class="icon-btn">×</button></div>
+ <label for="title">Título *</label><input id="title" data-testid="title" maxlength="100" required placeholder="Ex.: botão Salvar não responde">
+ <label for="description">Descrição</label><textarea id="description" data-testid="description" maxlength="500" rows="4" placeholder="Descreva o cenário observado"></textarea>
+ <label for="severity">Severidade *</label><select id="severity" data-testid="severity"><option>Baixa</option><option selected>Média</option><option>Alta</option><option>Crítica</option></select>
+ <p id="form-error" data-testid="form-error" role="alert" hidden></p>
+ <div class="dialog-actions"><button type="button" id="cancel-form" class="secondary">Cancelar</button><button type="submit" data-testid="save" class="primary">Salvar ocorrência</button></div>
+</form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body></html>
