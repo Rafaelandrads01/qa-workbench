@@ -1,0 +1,55 @@
+name: QA regression
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+  browser-and-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Cypress
+        run: npm install --no-audit --no-fund
+      - name: Install Python test dependencies
+        run: pip install -r tests/selenium/requirements.txt -r tests/robot/requirements.txt
+      - name: Start demo server
+        run: |
+          npm start > server.log 2>&1 &
+          for i in {1..30}; do
+            curl -fsS http://localhost:3000/api/health && exit 0
+            sleep 1
+          done
+          cat server.log
+          exit 1
+      - name: Cypress web regression
+        run: npm run test:e2e
+      - name: Selenium WebDriver tests
+        if: always()
+        run: python -m pytest tests/selenium -q --junitxml=results/selenium.xml
+      - name: Robot Framework API tests
+        if: always()
+        run: robot --outputdir results/robot tests/robot/issues.robot
+      - name: Postman collection (Newman)
+        if: always()
+        run: npx --yes newman@6.2.1 run postman/QA-Workbench.postman_collection.json --reporters cli,junit --reporter-junit-export results/newman.xml
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-evidence
+          path: |
+            results/
+            cypress/screenshots/
+            server.log
+          if-no-files-found: warn
