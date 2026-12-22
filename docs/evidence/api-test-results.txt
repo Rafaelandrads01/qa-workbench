@@ -1,0 +1,24 @@
+
+> qa-workbench-portfolio@1.0.0 test
+> node --test tests/api/issues.test.js
+
+✔ API-01 | serviço saudável (26.546179ms)
+✔ API-02 | criar ocorrência válida e consultar por ID (7.654358ms)
+✔ API-03 | rejeitar título ausente ou somente espaços (6.581875ms)
+✔ API-04 | respeitar fronteira do tamanho do título (6.509748ms)
+✔ API-05 | validar valores enumerados (2.95418ms)
+✔ API-06 | validar formato JSON e tamanho da descrição (1.963768ms)
+✔ API-07 | filtrar por status e texto sem diferenciar maiúsculas (2.420252ms)
+✔ API-08 | atualizar status preservando outros campos (2.73713ms)
+✔ API-09 | impedir alteração do identificador (2.833052ms)
+✔ API-10 | excluir recurso e verificar inexistência (4.618336ms)
+✔ API-11 | localizar ID inexistente e métodos inválidos (1.597518ms)
+✔ API-12 | renderizar página e recursos estáticos (1.433215ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.476273
