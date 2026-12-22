@@ -91,15 +91,17 @@ O cenário não estabelece um SLA de mercado — observe taxa de erro, tempos de
 
 | Suíte | Casos preparados | Estado nesta entrega |
 |---|---:|---|
-| API Node.js | 12 | **12 aprovados (executados localmente)** |
-| Cypress | 6 | Pronta para execução em ambiente com Cypress |
-| Selenium | 2 | Pronta para execução em ambiente com Chrome/driver e dependências |
-| Robot Framework | 3 | Pronta para execução em ambiente com Robot Framework |
-| Postman/Newman | 7 requisições | Coleção validada estruturalmente; execução pendente |
+| API Node.js | 12 | **12/12 aprovados** (local e CI) |
+| Cypress | 6 | **6/6 aprovados** (CI) |
+| Selenium | 2 | **2/2 aprovados** (CI) |
+| Robot Framework | 3 | **3/3 aprovados** (CI) |
+| Postman/Newman | 7 requisições | **7/7 requisições concluídas com sucesso** (CI) |
 | JMeter | 1 cenário | Plano XML validado estruturalmente; carga não executada |
-| Smoke Playwright | 1 fluxo | Código complementar; execução bloqueada pela ausência de binário Chromium no ambiente de criação |
+| Smoke Playwright | 1 fluxo | Código complementar; execução pendente |
 
-A execução local passou em todos os 12 testes de API. Não há resultados simulados para outras ferramentas. Consulte [evidências da API](docs/evidence/api-test-results.txt). O workflow do GitHub Actions foi preparado, mas sua execução só pode ser confirmada após publicação e processamento no GitHub.
+**GitHub Actions — [execução #4](https://github.com/Rafaelandrads01/qa-workbench/actions/runs/51114297109) concluída com sucesso**, no commit `84415e8`. As suítes automatizadas somam 23 testes aprovados, além das 7 requisições executadas pelo Newman. Consulte os logs e o artefato `qa-evidence` na execução e a [evidência local da API](docs/evidence/api-test-results.txt). JMeter e o smoke Playwright não fizeram parte dessa execução.
+
+**Correções e revalidação:** as primeiras execuções identificaram três problemas na automação. Foi desativado o arquivo de suporte não utilizado do Cypress; o script PM-02 do Postman passou a armazenar o identificador após validação, sem colisão de variável; e o Cypress passou a sincronizar as respostas HTTP com a renderização da interface antes de ler o contador inicial. A execução #4 aprovou as cinco suítes do pipeline.
 
 ## Documentação
 
@@ -139,7 +141,7 @@ qa-portfolio-rs/
 
 QA Pleno com mais de cinco anos de experiência e certificação ISTQB CTFL. Experiência em testes manuais e automatizados, testes funcionais, regressão, APIs, mobile e qualidade contínua em equipes Scrum e Kanban. Conhecimento adicional de infraestrutura Windows N3, útil para investigar problemas envolvendo aplicações e ambientes.
 
-**English summary:** Mid-level QA Analyst, ISTQB CTFL certified, with 5+ years in software quality. This repository provides a synthetic issue-tracking application, test plans, an executable API suite, Cypress and Selenium web automation, Robot Framework and Postman API tests, a JMeter load test plan and a GitHub Actions workflow. The local API tests passed; other suites require their respective runtime dependencies.
+**English summary:** Mid-level QA Analyst, ISTQB CTFL certified, with 5+ years in software quality. This repository provides a synthetic issue-tracking application, test plans, an executable API suite, Cypress and Selenium web automation, Robot Framework and Postman API tests, a JMeter load test plan and a GitHub Actions workflow. The [GitHub Actions run #4](https://github.com/Rafaelandrads01/qa-workbench/actions/runs/51114297109) completed successfully: 12 Node.js API tests, 6 Cypress tests, 2 Selenium tests, 3 Robot Framework tests and 7 Postman/Newman requests. JMeter load testing and the supplementary Playwright smoke flow have not been executed.
 
 ## Página de apresentação
 
