@@ -1,0 +1,14 @@
+{
+  "name": "qa-workbench-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Laboratório demonstrativo de QA — Rafael Silvino",
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "node --test tests/api/issues.test.js",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open"
+  },
+  "engines": {"node": ">=20"},
+  "devDependencies": {"cypress": "13.17.0"}
+}
