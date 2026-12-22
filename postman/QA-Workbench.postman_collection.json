@@ -1,0 +1,206 @@
+{
+  "info": {
+    "name": "QA Workbench | API Regression",
+    "description": "Coleção demonstrativa de Rafael Silvino. Executar com a aplicação local em http://localhost:3000. Dados fictícios e isolados por execução.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "issueId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "PM-01 Health check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Health ok\", () => pm.expect(pm.response.json().status).to.equal(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PM-02 Criar ocorrência",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/issues",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Postman regression {{$timestamp}}\", \"description\": \"Dados fictícios\", \"severity\": \"Alta\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.test(\"Estado inicial e ID\", () => { pm.expect(data.status).to.eql(\"Aberto\"); pm.expect(data.id).to.match(/^QA-/); });",
+              "pm.collectionVariables.set(\"issueId\",data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PM-03 Consultar ocorrência",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/issues/{{issueId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Identificador correto\", () => pm.expect(pm.response.json().id).to.equal(pm.collectionVariables.get(\"issueId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PM-04 Atualizar status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/issues/{{issueId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"Resolvido\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resolvido\", () => pm.expect(pm.response.json().status).to.equal(\"Resolvido\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PM-05 Validar título obrigatório",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/issues",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"\", \"severity\": \"Alta\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Mensagem de validação\", () => pm.expect(pm.response.json().error).to.include(\"Título\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PM-06 Excluir ocorrência",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/issues/{{issueId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PM-07 Verificar exclusão",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/issues/{{issueId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
